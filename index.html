@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Echo - Security Testing Platform</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Oswald:wght@500;700&family=La+Belle+Aurore&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['"Inter"', 'sans-serif'],
+                        'display': ['"Oswald"', 'sans-serif'],
+                        'signature': ['"La Belle Aurore"', 'cursive'],
+                    },
+                    colors: {
+                        brand: {
+                            red: '#c8102e', // Matching the deep red from the portfolio
+                            dark: '#0a0a0a'
+                        }
+                    },
+                    letterSpacing: {
+                        'ultra-wide': '0.2em',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-image: url('hero_bg.jpg');
+            background-size: cover;
+            background-position: center 20%;
+            background-repeat: no-repeat;
+            z-index: 0;
+        }
+
+        /* Overlay to darken edges and make text readable */
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: 
+                linear-gradient(to right, rgba(5,5,5,0.95) 0%, rgba(5,5,5,0.4) 30%, rgba(5,5,5,0.1) 50%, rgba(5,5,5,0.6) 80%, rgba(5,5,5,0.95) 100%),
+                linear-gradient(to bottom, rgba(5,5,5,0.7) 0%, rgba(5,5,5,0) 20%, rgba(5,5,5,0.4) 70%, rgba(5,5,5,0.95) 100%);
+            z-index: 1;
+        }
+
+        .text-outline-red {
+            -webkit-text-stroke: 1px rgba(200, 16, 46, 0.3);
+            color: rgba(200, 16, 46, 0.1);
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen relative flex flex-col antialiased selection:bg-brand-red selection:text-white">
+
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+
+    <!-- Giant Background Text -->
+    <div class="absolute inset-0 flex items-center justify-center overflow-hidden z-10 pointer-events-none opacity-90 mix-blend-color-dodge">
+        <span class="text-[22vw] font-display font-bold leading-none tracking-tighter text-brand-red select-none transform scale-y-150">
+            SECURITY
+        </span>
+    </div>
+
+    <!-- Fixed Header -->
+    <header class="fixed top-0 left-0 w-full z-50 py-4 px-6 lg:px-12 border-b border-white/10 bg-[#050505]/80 backdrop-blur-md">
+        <div class="flex justify-between items-center w-full mx-auto">
+            <!-- Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-3 h-3 bg-brand-red rotate-45"></div>
+                <span class="font-display font-bold text-2xl tracking-wider text-white uppercase">Echo</span>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide text-gray-300 uppercase">
+                <a href="#platform" class="hover:text-brand-red transition-colors duration-300">Platform</a>
+                <a href="#solutions" class="hover:text-brand-red transition-colors duration-300">Solutions</a>
+                <a href="#pricing" class="hover:text-brand-red transition-colors duration-300">Pricing</a>
+                <a href="#company" class="hover:text-brand-red transition-colors duration-300">Company</a>
+            </nav>
+            
+            <!-- CTA & Mobile Menu Toggle -->
+            <div class="flex items-center gap-4 lg:gap-6">
+                <a href="login.html" class="hidden sm:block text-sm font-medium text-gray-300 hover:text-white transition-colors uppercase tracking-wide">Sign In</a>
+                <a href="signup.html" class="hidden md:block px-6 py-2 border border-brand-red text-brand-red text-sm font-semibold tracking-wide uppercase hover:bg-brand-red hover:text-white transition-all duration-300">
+                    Get Started
+                </a>
+                
+                <!-- Hamburger Button -->
+                <button id="mobile-menu-btn" class="md:hidden text-gray-300 hover:text-white p-2 focus:outline-none relative z-50">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Slide-out Menu -->
+    <div id="mobile-menu" class="fixed inset-0 z-40 bg-[#050505] transform translate-x-full transition-transform duration-300 ease-in-out md:hidden flex flex-col pt-24 pb-8 px-6">
+        <nav class="flex flex-col gap-6 text-xl font-display font-bold tracking-wider uppercase text-white mt-8">
+            <a href="#platform" class="mobile-nav-link hover:text-brand-red transition-colors">Platform</a>
+            <a href="#solutions" class="mobile-nav-link hover:text-brand-red transition-colors">Solutions</a>
+            <a href="#pricing" class="mobile-nav-link hover:text-brand-red transition-colors">Pricing</a>
+            <a href="#company" class="mobile-nav-link hover:text-brand-red transition-colors">Company</a>
+        </nav>
+        <div class="mt-auto flex flex-col gap-4 w-full">
+            <a href="login.html" class="w-full py-4 text-center text-gray-300 hover:text-white transition-colors uppercase tracking-wide font-medium">Sign In</a>
+            <a href="signup.html" class="w-full py-4 text-center bg-brand-red text-white font-semibold uppercase tracking-wide hover:bg-brand-red/80 transition-colors rounded-lg">Get Started</a>
+        </div>
+    </div>
+
+    <div class="relative z-20 w-full h-screen flex flex-col justify-end p-6 lg:p-12 pb-4 lg:pb-8 pt-32">
+        
+        <!-- Main Content -->
+        <main class="flex flex-col lg:flex-row justify-between items-end w-full pb-4 lg:pb-6 h-full">
+            
+            <!-- Left Side (Title & Info) -->
+            <div class="w-full lg:w-1/3 flex flex-col mb-12 lg:mb-0">
+                <!-- Signature -->
+                <div class="font-signature text-brand-red text-4xl sm:text-5xl mb-2 -rotate-2 transform translate-y-4">
+                    Meet
+                </div>
+                
+                <!-- Main Name -->
+                <h1 class="font-display font-bold text-7xl sm:text-8xl lg:text-9xl leading-[0.85] tracking-tight text-white mb-6 transform scale-y-110 origin-bottom">
+                    ECHO<br>
+                    PLATFORM
+                </h1>
+                
+                <!-- Subtitle -->
+                <h2 class="font-display text-xl sm:text-2xl text-brand-red uppercase tracking-widest font-semibold mb-6">
+                    NEXT-GEN SECURITY &<br>
+                    ACCESS TESTING
+                </h2>
+                
+                <!-- Description -->
+                <p class="text-gray-400 text-sm sm:text-base leading-relaxed max-w-sm mb-8 font-light">
+                    Echo helps security teams identify weaknesses in authentication flows and access controls before attackers do. Trusted by enterprises worldwide.
+                </p>
+                
+                <!-- Bottom Tag -->
+                <div class="flex items-center gap-3 text-xs tracking-ultra-wide text-gray-300 font-medium uppercase border-t border-white/10 pt-4 w-max">
+                    <svg class="w-4 h-4 text-brand-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+                    </svg>
+                    GLOBAL COVERAGE
+                </div>
+            </div>
+
+            <!-- Right Side (Stats & Detail) -->
+            <div class="w-full lg:w-1/4 flex flex-col items-start lg:items-end text-left lg:text-right gap-12">
+                
+                <!-- Detail Text -->
+                <div class="flex items-start lg:items-center gap-4 text-left">
+                    <div class="w-8 h-8 rounded-full border border-brand-red flex items-center justify-center shrink-0">
+                        <div class="w-2 h-2 bg-brand-red rounded-full"></div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-gray-300 leading-relaxed font-light">
+                        Identifying weaknesses<br>
+                        in access controls<br>
+                        before attackers do.
+                    </p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="flex flex-col gap-8 w-full lg:w-auto">
+                    
+                    <!-- Stat 1 -->
+                    <div class="flex items-center lg:justify-end gap-6">
+                        <div class="font-display font-bold text-5xl text-brand-red leading-none">
+                            99<span class="text-3xl">%</span>
+                        </div>
+                        <div class="text-[10px] tracking-widest text-gray-400 uppercase font-medium w-24 text-left">
+                            UPTIME<br>RELIABILITY
+                        </div>
+                    </div>
+
+                    <!-- Stat 2 -->
+                    <div class="flex items-center lg:justify-end gap-6">
+                        <div class="font-display font-bold text-5xl text-brand-red leading-none">
+                            100<span class="text-3xl">K+</span>
+                        </div>
+                        <div class="text-[10px] tracking-widest text-gray-400 uppercase font-medium w-24 text-left">
+                            TESTS<br>EXECUTED
+                        </div>
+                    </div>
+
+                    <!-- Stat 3 -->
+                    <div class="flex items-center lg:justify-end gap-6">
+                        <div class="font-display font-bold text-5xl text-brand-red leading-none">
+                            500<span class="text-3xl">+</span>
+                        </div>
+                        <div class="text-[10px] tracking-widest text-gray-400 uppercase font-medium w-24 text-left">
+                            ENTERPRISE<br>CLIENTS
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+        </main>
+    </div>
+
+    <!-- Features Section -->
+    <section id="platform" class="relative z-20 w-full bg-[#050505] py-24 px-6 lg:px-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-16">
+                <h3 class="font-display text-4xl lg:text-5xl font-bold text-white mb-4">PLATFORM <span class="text-brand-red">CAPABILITIES</span></h3>
+                <p class="text-gray-400 text-lg font-light max-w-2xl">Advanced tools and integrations designed for comprehensive security testing across modern enterprise architectures.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="group p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-brand-red/50 hover:bg-white/10 transition-all duration-500 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <svg class="w-24 h-24 text-brand-red" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-brand-red/20 flex items-center justify-center mb-6 text-brand-red group-hover:scale-110 transition-transform duration-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h4 class="text-xl font-display font-bold text-white mb-3 tracking-wide">Proxy Connect</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed font-light">Route authentication requests through secure proxy servers for comprehensive testing of your authentication infrastructure.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="group p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-brand-red/50 hover:bg-white/10 transition-all duration-500 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <svg class="w-24 h-24 text-brand-red" fill="currentColor" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-brand-red/20 flex items-center justify-center mb-6 text-brand-red group-hover:scale-110 transition-transform duration-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                    </div>
+                    <h4 class="text-xl font-display font-bold text-white mb-3 tracking-wide">Telegram Integration</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed font-light">Receive real-time security notifications directly to your Telegram for immediate awareness of authentication events.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="group p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-brand-red/50 hover:bg-white/10 transition-all duration-500 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <svg class="w-24 h-24 text-brand-red" fill="currentColor" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-brand-red/20 flex items-center justify-center mb-6 text-brand-red group-hover:scale-110 transition-transform duration-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                    </div>
+                    <h4 class="text-xl font-display font-bold text-white mb-3 tracking-wide">Multi-Service Support</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed font-light">Test authentication flows across 40+ enterprise services including Microsoft 365, Google Workspace, and LinkedIn.</p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="group p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-brand-red/50 hover:bg-white/10 transition-all duration-500 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <svg class="w-24 h-24 text-brand-red" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-brand-red/20 flex items-center justify-center mb-6 text-brand-red group-hover:scale-110 transition-transform duration-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+                    </div>
+                    <h4 class="text-xl font-display font-bold text-white mb-3 tracking-wide">Session Analytics</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed font-light">Detailed session tracking with full authentication flow analysis and behavioral monitoring.</p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="group p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-brand-red/50 hover:bg-white/10 transition-all duration-500 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <svg class="w-24 h-24 text-brand-red" fill="currentColor" viewBox="0 0 24 24"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-brand-red/20 flex items-center justify-center mb-6 text-brand-red group-hover:scale-110 transition-transform duration-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                    </div>
+                    <h4 class="text-xl font-display font-bold text-white mb-3 tracking-wide">15+ Phishlets listing</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed font-light">Configurable redirect handling for testing complex enterprise authentication chains and SSO flows.</p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="group p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-brand-red/50 hover:bg-white/10 transition-all duration-500 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <svg class="w-24 h-24 text-brand-red" fill="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-brand-red/20 flex items-center justify-center mb-6 text-brand-red group-hover:scale-110 transition-transform duration-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h4 class="text-xl font-display font-bold text-white mb-3 tracking-wide">Zero-Trust Validation</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed font-light">Validate zero-trust architecture implementations and authentication security controls.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it Works Section -->
+    <section id="solutions" class="relative z-20 w-full bg-[#0a0a0a] py-24 px-6 lg:px-12 border-t border-white/5">
+        <div class="max-w-7xl mx-auto">
+            
+            <div class="text-center mb-20">
+                <h3 class="font-display text-4xl lg:text-5xl font-bold text-white mb-4">HOW IT <span class="text-brand-red">WORKS</span></h3>
+                <p class="text-gray-400 text-lg font-light max-w-2xl mx-auto">Deploy your first test campaign in minutes with our streamlined five-step process.</p>
+            </div>
+
+            <div class="relative">
+                <!-- Connecting Line (Desktop) -->
+                <div class="hidden lg:block absolute top-12 left-[10%] right-[10%] h-0.5 bg-gradient-to-r from-transparent via-brand-red/30 to-transparent"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-6 relative">
+                    
+                    <!-- Step 1 -->
+                    <div class="flex flex-col items-center text-center group">
+                        <div class="w-24 h-24 rounded-full bg-[#050505] border-2 border-white/10 group-hover:border-brand-red flex items-center justify-center mb-6 relative z-10 transition-colors duration-300">
+                            <span class="font-display font-bold text-3xl text-gray-500 group-hover:text-brand-red transition-colors duration-300">01</span>
+                        </div>
+                        <h4 class="text-lg font-display font-bold text-white mb-2 tracking-wide uppercase">Sign Up</h4>
+                        <p class="text-gray-400 text-sm font-light">Create account</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="flex flex-col items-center text-center group lg:mt-8">
+                        <div class="w-24 h-24 rounded-full bg-[#050505] border-2 border-white/10 group-hover:border-brand-red flex items-center justify-center mb-6 relative z-10 transition-colors duration-300">
+                            <span class="font-display font-bold text-3xl text-gray-500 group-hover:text-brand-red transition-colors duration-300">02</span>
+                        </div>
+                        <h4 class="text-lg font-display font-bold text-white mb-2 tracking-wide uppercase">Connect Domain</h4>
+                        <p class="text-gray-400 text-sm font-light">Add their phishing domain</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="flex flex-col items-center text-center group">
+                        <div class="w-24 h-24 rounded-full bg-[#050505] border-2 border-white/10 group-hover:border-brand-red flex items-center justify-center mb-6 relative z-10 transition-colors duration-300">
+                            <span class="font-display font-bold text-3xl text-gray-500 group-hover:text-brand-red transition-colors duration-300">03</span>
+                        </div>
+                        <h4 class="text-lg font-display font-bold text-white mb-2 tracking-wide uppercase">Setup Telegram</h4>
+                        <p class="text-gray-400 text-sm font-light">Configure notifications</p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="flex flex-col items-center text-center group lg:mt-8">
+                        <div class="w-24 h-24 rounded-full bg-[#050505] border-2 border-white/10 group-hover:border-brand-red flex items-center justify-center mb-6 relative z-10 transition-colors duration-300">
+                            <span class="font-display font-bold text-3xl text-gray-500 group-hover:text-brand-red transition-colors duration-300">04</span>
+                        </div>
+                        <h4 class="text-lg font-display font-bold text-white mb-2 tracking-wide uppercase">Generate Lure</h4>
+                        <p class="text-gray-400 text-sm font-light">Create phishing URLs</p>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="flex flex-col items-center text-center group">
+                        <div class="w-24 h-24 rounded-full bg-[#050505] border-2 border-white/10 group-hover:border-brand-red flex items-center justify-center mb-6 relative z-10 transition-colors duration-300">
+                            <span class="font-display font-bold text-3xl text-gray-500 group-hover:text-brand-red transition-colors duration-300">05</span>
+                        </div>
+                        <h4 class="text-lg font-display font-bold text-white mb-2 tracking-wide uppercase">Monitor Dashboard</h4>
+                        <p class="text-gray-400 text-sm font-light">View captured sessions</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security & Compliance Section -->
+    <section class="relative z-20 w-full bg-[#050505] py-24 px-6 lg:px-12 border-t border-white/5">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-16">
+            
+            <!-- Left Text Content -->
+            <div class="w-full lg:w-1/2">
+                <h3 class="font-display text-4xl lg:text-5xl font-bold text-white mb-6">ENTERPRISE <span class="text-brand-red">SECURITY</span></h3>
+                <p class="text-gray-400 text-lg font-light leading-relaxed mb-8">
+                    We maintain the highest standards of security and compliance to ensure your testing data remains strictly confidential. Our infrastructure is built from the ground up with zero-trust principles.
+                </p>
+                
+                <ul class="space-y-4">
+                    <li class="flex items-center gap-4 text-gray-300">
+                        <svg class="w-5 h-5 text-brand-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span class="tracking-wide">End-to-End Encryption (AES-256)</span>
+                    </li>
+                    <li class="flex items-center gap-4 text-gray-300">
+                        <svg class="w-5 h-5 text-brand-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span class="tracking-wide">SOC 2 Type II Certified</span>
+                    </li>
+                    <li class="flex items-center gap-4 text-gray-300">
+                        <svg class="w-5 h-5 text-brand-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span class="tracking-wide">Strict Zero Data Retention Policies</span>
+                    </li>
+                    <li class="flex items-center gap-4 text-gray-300">
+                        <svg class="w-5 h-5 text-brand-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span class="tracking-wide">Regular Third-Party Penetration Testing</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Right Visual Elements -->
+            <div class="w-full lg:w-1/2 grid grid-cols-2 gap-6">
+                <div class="bg-white/5 border border-white/10 p-8 rounded-2xl flex flex-col items-center justify-center text-center hover:border-brand-red/30 transition-colors">
+                    <svg class="w-12 h-12 text-brand-red mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    <span class="font-display font-bold text-white tracking-widest text-sm uppercase">SOC 2 Type II</span>
+                </div>
+                <div class="bg-white/5 border border-white/10 p-8 rounded-2xl flex flex-col items-center justify-center text-center hover:border-brand-red/30 transition-colors">
+                    <svg class="w-12 h-12 text-brand-red mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    <span class="font-display font-bold text-white tracking-widest text-sm uppercase">AES-256</span>
+                </div>
+                <div class="bg-white/5 border border-white/10 p-8 rounded-2xl flex flex-col items-center justify-center text-center hover:border-brand-red/30 transition-colors">
+                    <svg class="w-12 h-12 text-brand-red mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                    <span class="font-display font-bold text-white tracking-widest text-sm uppercase">GDPR Ready</span>
+                </div>
+                <div class="bg-white/5 border border-white/10 p-8 rounded-2xl flex flex-col items-center justify-center text-center hover:border-brand-red/30 transition-colors">
+                    <svg class="w-12 h-12 text-brand-red mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    <span class="font-display font-bold text-white tracking-widest text-sm uppercase">Zero Logs</span>
+                </div>
+            </div>
+            
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="relative z-20 w-full bg-[#0a0a0a] py-24 px-6 lg:px-12 border-t border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h3 class="font-display text-4xl lg:text-5xl font-bold text-white mb-4">FLEXIBLE <span class="text-brand-red">PRICING</span></h3>
+                <p class="text-gray-400 text-lg font-light max-w-2xl mx-auto">Choose the tier that fits your testing requirements. Monthly subscriptions with no long-term commitment.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                
+                <!-- Starter Plan -->
+                <div class="bg-[#050505] border border-white/10 rounded-2xl p-8 hover:border-brand-red/30 transition-colors flex flex-col">
+                    <h4 class="font-display text-2xl font-bold text-white mb-2">Starter</h4>
+                    <p class="text-gray-400 text-sm mb-6">Perfect for small security teams.</p>
+                    <div class="text-4xl font-display font-bold text-brand-red mb-6">$99<span class="text-lg text-gray-500 font-sans font-normal">/mo</span></div>
+                    
+                    <ul class="space-y-4 mb-8 flex-grow">
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Up to 5 active lures</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Basic Evilginx configuration</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>General Telegram Notifications</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Standard Session Capturing</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Community Phishlets Support</span>
+                        </li>
+                    </ul>
+                    <a href="signup.html" class="w-full py-3 text-center border border-white/20 text-white font-semibold uppercase tracking-wide text-sm hover:bg-white hover:text-black transition-colors rounded-lg">Get Started</a>
+                </div>
+
+                <!-- Professional Plan -->
+                <div class="bg-[#050505] border-2 border-brand-red rounded-2xl p-8 transform md:-translate-y-4 shadow-[0_0_30px_rgba(200,16,46,0.15)] flex flex-col relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-brand-red text-white text-[10px] font-bold uppercase tracking-widest py-1 px-4 rounded-bl-lg">Most Popular</div>
+                    <h4 class="font-display text-2xl font-bold text-white mb-2">Professional</h4>
+                    <p class="text-gray-400 text-sm mb-6">Advanced testing capabilities.</p>
+                    <div class="text-4xl font-display font-bold text-brand-red mb-6">$299<span class="text-lg text-gray-500 font-sans font-normal">/mo</span></div>
+                    
+                    <ul class="space-y-4 mb-8 flex-grow">
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Up to 25 active lures</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Advanced Evilginx proxies & templates</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Telegram Bot Control (Full Access)</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Custom Subdomain Routing</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Advanced Session Token Analytics</span>
+                        </li>
+                    </ul>
+                    <a href="signup.html" class="w-full py-3 text-center bg-brand-red text-white font-semibold uppercase tracking-wide text-sm hover:bg-brand-red/80 transition-colors rounded-lg">Get Started</a>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="bg-[#050505] border border-white/10 rounded-2xl p-8 hover:border-brand-red/30 transition-colors flex flex-col">
+                    <h4 class="font-display text-2xl font-bold text-white mb-2">Enterprise</h4>
+                    <p class="text-gray-400 text-sm mb-6">Unlimited scale for large orgs.</p>
+                    <div class="text-4xl font-display font-bold text-brand-red mb-6">$999<span class="text-lg text-gray-500 font-sans font-normal">/mo</span></div>
+                    
+                    <ul class="space-y-4 mb-8 flex-grow">
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Unlimited active lures</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Custom Evilginx Phishlet Development</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Telegram Bot Control (Full Access)</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Dedicated Proxy Infrastructure</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-gray-300">
+                            <svg class="w-5 h-5 text-brand-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Priority 24/7 Support & Onboarding</span>
+                        </li>
+                    </ul>
+                    <a href="signup.html" class="w-full py-3 text-center border border-white/20 text-white font-semibold uppercase tracking-wide text-sm hover:bg-white hover:text-black transition-colors rounded-lg">Contact Sales</a>
+                </div>
+
+            </div>
+    </section>
+
+    <!-- Final CTA Section -->
+    <section class="relative z-20 w-full bg-[#c8102e] py-20 px-6 lg:px-12 text-center overflow-hidden">
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at center, #ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
+        <div class="max-w-4xl mx-auto flex flex-col items-center relative z-10">
+            <h3 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 uppercase tracking-tight">
+                Ready to validate your security?
+            </h3>
+            <p class="text-white/80 text-lg md:text-xl font-light mb-10 max-w-2xl">
+                Deploy advanced authentication testing in minutes. Start uncovering vulnerabilities before adversaries do.
+            </p>
+            <a href="signup.html" class="px-8 py-4 bg-[#050505] text-white font-display font-bold text-lg uppercase tracking-widest hover:bg-white hover:text-brand-red transition-colors duration-300 rounded shadow-2xl border border-transparent hover:border-brand-red">
+                Get Started Now
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="company" class="relative z-20 w-full bg-[#050505] pt-16 pb-8 px-6 lg:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-12 border-b border-white/10 pb-12">
+                <div class="flex items-center gap-3">
+                    <div class="w-4 h-4 bg-brand-red rotate-45"></div>
+                    <span class="font-display font-bold text-3xl tracking-wider text-white uppercase">Echo</span>
+                </div>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 text-sm font-medium tracking-wide text-gray-500 uppercase">
+                    <div class="flex flex-col gap-3">
+                        <span class="text-white mb-2 font-display">Product</span>
+                        <a href="#" class="hover:text-brand-red transition-colors">Features</a>
+                        <a href="#" class="hover:text-brand-red transition-colors">Pricing</a>
+                        <a href="#" class="hover:text-brand-red transition-colors">Changelog</a>
+                    </div>
+                    <div class="flex flex-col gap-3">
+                        <span class="text-white mb-2 font-display">Resources</span>
+                        <a href="#" class="hover:text-brand-red transition-colors">Documentation</a>
+                        <a href="#" class="hover:text-brand-red transition-colors">API</a>
+                        <a href="#" class="hover:text-brand-red transition-colors">Blog</a>
+                    </div>
+                    <div class="flex flex-col gap-3">
+                        <span class="text-white mb-2 font-display">Company</span>
+                        <a href="#" class="hover:text-brand-red transition-colors">About</a>
+                        <a href="#" class="hover:text-brand-red transition-colors">Contact</a>
+                        <a href="#" class="hover:text-brand-red transition-colors">Partners</a>
+                    </div>
+                    <div class="flex flex-col gap-3">
+                        <span class="text-white mb-2 font-display">Legal</span>
+                        <a href="#" class="hover:text-brand-red transition-colors">Privacy</a>
+                        <a href="#" class="hover:text-brand-red transition-colors">Terms</a>
+                        <a href="#" class="hover:text-brand-red transition-colors">Security</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-600 font-light">
+                <div>&copy; 2026 Echo Security Platform. All rights reserved.</div>
+                <div class="flex items-center gap-4">
+                    <a href="#" class="hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
+                    </a>
+                    <a href="#" class="hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Mobile Menu Script -->
+    <script>
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        let isMenuOpen = false;
+
+        const toggleMenu = () => {
+            isMenuOpen = !isMenuOpen;
+            if (isMenuOpen) {
+                mobileMenu.classList.remove('translate-x-full');
+                mobileMenu.classList.add('translate-x-0');
+                document.body.style.overflow = 'hidden'; // Prevent background scrolling
+                menuBtn.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
+            } else {
+                mobileMenu.classList.add('translate-x-full');
+                mobileMenu.classList.remove('translate-x-0');
+                document.body.style.overflow = '';
+                menuBtn.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>';
+            }
+        };
+
+        menuBtn.addEventListener('click', toggleMenu);
+
+        // Close mobile menu when a link is clicked
+        const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if(isMenuOpen) toggleMenu();
+            });
+        });
+    </script>
+</body>
+</html>

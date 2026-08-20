@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Echo Lab Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+body{font-family:'Inter',system-ui,sans-serif;margin:0;height:100vh;background:#f3f4f6;display:flex;align-items:center;justify-content:center}
+.app-container{width:96vw;height:96vh;max-width:1600px;background:#fff;border-radius:12px;box-shadow:0 10px 25px -5px rgba(0,0,0,.1);display:flex;overflow:hidden;border:1px solid #e5e7eb}
+.custom-scrollbar::-webkit-scrollbar{width:4px}
+.custom-scrollbar::-webkit-scrollbar-thumb{background:#e5e7eb;border-radius:20px}
+.page{display:none;height:100%;overflow:hidden}
+.page.active{display:flex;flex-direction:column}
+.nav-btn{transition:all .15s}
+.nav-btn.active{background:#eef2ff;color:#4f46e5}
+.nav-btn:not(.active){color:#9ca3af}
+.nav-btn:not(.active):hover{background:#f9fafb;color:#4b5563}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+table{width:100%;border-collapse:collapse}
+th,td{padding:.55rem .75rem;text-align:left;border-bottom:1px solid #f3f4f6;font-size:13px}
+th{color:#6b7280;font-weight:600;background:#fafafa}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+.pill-on{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.pill-off{background:#f3f4f6;color:#6b7280;border:1px solid #e5e7eb}
+.btn{padding:.4rem .85rem;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;border:0;transition:.15s}
+.btn-dark{background:#111827;color:#fff}
+.btn-dark:hover{background:#1f2937}
+.btn-soft{background:#f3f4f6;color:#374151}
+.btn-soft:hover{background:#e5e7eb}
+.btn-cyan{background:#eef2ff;color:#4f46e5}
+.btn-red{background:#fef2f2;color:#b91c1c}
+.stat-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:1rem;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#toast{position:fixed;right:1.25rem;bottom:6.5rem;z-index:60;display:flex;flex-direction:column;gap:.5rem;pointer-events:none}
+.toast{background:#111827;color:#fff;padding:.75rem 1rem;border-radius:12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:20rem}
+.chat-panel{position:fixed;right:1.5rem;bottom:1.5rem;z-index:50;width:360px;max-width:calc(100vw - 2rem);height:480px;max-height:calc(100vh - 3rem);background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.15);display:none;flex-direction:column;overflow:hidden}
+.chat-panel.open{display:flex}
+.chat-fab{position:fixed;right:1.5rem;bottom:1.5rem;z-index:51;width:56px;height:56px;border-radius:999px;background:#111827;color:#fff;border:0;cursor:pointer;box-shadow:0 10px 25px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+.chat-fab.hidden{display:none}
+.chat-msg{padding:.5rem .75rem;border-radius:12px;font-size:13px;max-width:90%;white-space:pre-wrap;word-break:break-word}
+.chat-user{background:#eef2ff;color:#312e81;margin-left:auto}
+.chat-bot{background:#f3f4f6;color:#111827;margin-right:auto}
+.soft-grid{background-image:linear-gradient(#f3f4f6 1px,transparent 1px),linear-gradient(90deg,#f3f4f6 1px,transparent 1px);background-size:20px 20px;background-color:#fafafa}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<div class="app-container">
+  <!-- Icon rail -->
+  <aside class="w-16 bg-white border-r border-gray-200 flex flex-col items-center py-4 flex-shrink-0 z-20">
+    <div class="mb-8 flex items-center justify-center w-10 h-10 bg-indigo-100 rounded-lg text-indigo-600 font-bold text-sm tracking-tight">E</div>
+    <nav class="flex flex-col gap-2 flex-1 w-full px-2">
+      <button class="nav-btn active p-3 w-full flex justify-center rounded-lg" data-page="overview" title="Overview" onclick="showPage('overview',this)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </button>
+      <button class="nav-btn p-3 w-full flex justify-center rounded-lg" data-page="sessions" title="Sessions" onclick="showPage('sessions',this)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </button>
+      <button class="nav-btn p-3 w-full flex justify-center rounded-lg" data-page="phishlets" title="Phishlets" onclick="showPage('phishlets',this)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      </button>
+      <button class="nav-btn p-3 w-full flex justify-center rounded-lg" data-page="lures" title="Lures" onclick="showPage('lures',this)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      </button>
+      <button class="nav-btn p-3 w-full flex justify-center rounded-lg" data-page="ops" title="Ops" onclick="showPage('ops',this)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </nav>
+    <div class="mt-auto pb-2 px-2 w-full">
+      <button class="nav-btn p-3 w-full flex justify-center rounded-lg" data-page="settings" title="Settings" onclick="showPage('settings',this)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+    <!-- Top header -->
+    <header class="h-16 border-b border-gray-200 bg-white flex items-center justify-between px-6 flex-shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="text-xl font-bold tracking-tight text-gray-900">echo</span>
+        <span class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">lab</span>
+      </div>
+      <div class="flex-1 max-w-xl mx-6 hidden md:block">
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="globalSearch" type="text" placeholder="Search sessions, phishlets, lures…" class="w-full bg-gray-50 border border-gray-200 rounded-full py-2 pl-10 pr-4 text-sm focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" oninput="onSearch(this.value)"/>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="btn btn-soft" onclick="refreshAll()">Refresh</button>
+        <button class="btn btn-dark" onclick="openChat()">Control chat</button>
+        <div class="hidden sm:flex items-center gap-2 border-l border-gray-200 pl-3 ml-1">
+          <div class="w-8 h-8 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-semibold text-sm">OP</div>
+          <div class="text-left">
+            <div class="text-sm font-medium text-gray-800 leading-none">Operator</div>
+            <div class="text-xs text-gray-500">Echo Lab</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGES -->
+    <div class="flex-1 relative overflow-hidden bg-gray-50">
+
+      <!-- OVERVIEW -->
+      <section id="page-overview" class="page active h-full">
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-5">
+          <div class="flex items-end justify-between">
+            <div>
+              <h1 class="text-lg font-semibold text-gray-900">Operations overview</h1>
+              <p class="text-sm text-gray-500">Live lab status · authorized use only</p>
+            </div>
+            <div id="liveDot" class="flex items-center gap-1.5 text-xs font-medium text-emerald-600 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live
+            </div>
+          </div>
+          <div id="statusCards" class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3"></div>
+          <div class="grid lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-semibold text-gray-900 text-[15px]">Setup checklist</h2>
+                <button class="text-xs text-indigo-600 font-medium" onclick="refreshChecklist()">Reload</button>
+              </div>
+              <div id="checklist" class="grid sm:grid-cols-2 gap-2"></div>
+            </div>
+            <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm soft-grid">
+              <h2 class="font-semibold text-gray-900 text-[15px] mb-2">Quick actions</h2>
+              <div class="flex flex-col gap-2">
+                <button class="btn btn-dark w-full justify-center" onclick="action('ngrok_detect')">Ngrok detect</button>
+                <button class="btn btn-soft w-full" onclick="action('ngrok_start')">Ngrok start → :443</button>
+                <button class="btn btn-soft w-full" onclick="action('telegram_test')">Telegram test</button>
+                <button class="btn btn-soft w-full" onclick="doBackup()">Backup lab data</button>
+                <button class="btn btn-cyan w-full" onclick="openChat();chatSend('/status')">Chat: /status</button>
+              </div>
+              <pre id="metaMini" class="mono text-[11px] text-gray-500 mt-4 whitespace-pre-wrap bg-white/80 rounded-lg p-2 border border-gray-100"></pre>
+            </div>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+            <h2 class="font-semibold text-gray-900 text-[15px] mb-3">Recent sessions</h2>
+            <div id="sessionsPreview" class="overflow-x-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SESSIONS -->
+      <section id="page-sessions" class="page h-full">
+        <div class="flex-1 flex min-h-0">
+          <div class="w-full lg:w-1/2 border-r border-gray-200 bg-white flex flex-col min-h-0">
+            <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+              <h2 class="font-semibold text-gray-900">Captured sessions</h2>
+              <button class="btn btn-soft" onclick="refreshSessions()">Refresh</button>
+            </div>
+            <div id="sessions" class="flex-1 overflow-y-auto custom-scrollbar p-2"></div>
+          </div>
+          <div class="hidden lg:flex w-1/2 flex-col bg-gray-50 min-h-0">
+            <div class="p-4 border-b border-gray-200 bg-white space-y-2">
+              <h2 class="font-semibold text-gray-900">Session detail</h2>
+              <div class="flex flex-wrap gap-2">
+                <button class="btn btn-cyan" onclick="exportSession('json')">Export JSON</button>
+                <button class="btn btn-soft" onclick="exportSession('html')">HTML report</button>
+                <button class="btn btn-soft" onclick="exportSession('tg')">+ Telegram</button>
+              </div>
+              <textarea id="noteBox" class="w-full border border-gray-200 rounded-lg p-2 text-sm mono" rows="2" placeholder="Notes…"></textarea>
+              <div class="flex gap-2">
+                <input id="tagBox" class="flex-1 border border-gray-200 rounded-lg px-3 text-sm" placeholder="tags, comma separated"/>
+                <button class="btn btn-dark" onclick="saveMeta()">Save</button>
+              </div>
+            </div>
+            <pre id="detail" class="flex-1 overflow-auto custom-scrollbar p-4 mono text-xs text-gray-600">Select a session…</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHISHLETS -->
+      <section id="page-phishlets" class="page h-full">
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h1 class="text-lg font-semibold text-gray-900">Phishlets</h1>
+              <p class="text-sm text-gray-500">Enable, disable, create lures, health</p>
+            </div>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+            <div id="phishlets" class="overflow-x-auto"></div>
+          </div>
+          <pre id="health" class="mono text-xs text-gray-500 mt-4 whitespace-pre-wrap bg-white border border-gray-200 rounded-xl p-4"></pre>
+        </div>
+      </section>
+
+      <!-- LURES -->
+      <section id="page-lures" class="page h-full">
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-6">
+          <div class="grid lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-white border border-gray-200 rounded-xl shadow-sm p-4">
+              <h2 class="font-semibold text-gray-900 mb-3">Lure URLs</h2>
+              <div id="lures" class="overflow-x-auto"></div>
+            </div>
+            <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-4 flex flex-col items-center">
+              <h2 class="font-semibold text-gray-900 mb-3 self-start">QR preview</h2>
+              <div id="qrcode" class="bg-white p-3 border border-gray-100 rounded-xl"></div>
+              <p id="qrurl" class="mono text-[11px] text-indigo-600 break-all mt-3 text-center"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPS -->
+      <section id="page-ops" class="page h-full">
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-4">
+          <h1 class="text-lg font-semibold text-gray-900">Ops · Ngrok · Telegram</h1>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+              <h3 class="font-semibold text-gray-900 mb-2">Ngrok</h3>
+              <pre id="ngrokBox" class="mono text-xs text-gray-600 whitespace-pre-wrap mb-3">—</pre>
+              <div class="flex flex-wrap gap-2">
+                <button class="btn btn-dark" onclick="action('ngrok_detect')">Detect</button>
+                <button class="btn btn-soft" onclick="action('ngrok_start')">Start → 443</button>
+              </div>
+              <p class="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg p-2 mt-3">Must forward to <b>https://127.0.0.1:443</b> — not :8443</p>
+            </div>
+            <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+              <h3 class="font-semibold text-gray-900 mb-2">Telegram</h3>
+              <pre id="tgBox" class="mono text-xs text-gray-600 whitespace-pre-wrap mb-3">—</pre>
+              <button class="btn btn-dark" onclick="action('telegram_test')">Send test</button>
+              <p class="text-xs text-gray-500 mt-3">Configure in terminal: <span class="mono">telegram setup</span></p>
+            </div>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+            <h3 class="font-semibold text-gray-900 mb-2">Doctor</h3>
+            <pre id="doctorBox" class="mono text-xs text-gray-600 whitespace-pre-wrap">Run chat: /doctor</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="page-settings" class="page h-full">
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-4 max-w-3xl">
+          <h1 class="text-lg font-semibold text-gray-900">Settings &amp; profiles</h1>
+          <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm space-y-3">
+            <p class="text-sm text-gray-600">Profiles and deep config still run best from the Echo terminal:</p>
+            <ul class="text-sm text-gray-700 space-y-1 mono bg-gray-50 rounded-lg p-3 border border-gray-100">
+              <li>setup · setup quick</li>
+              <li>profile apply lab-local</li>
+              <li>hosts sync · doctor · status</li>
+              <li>telegram setup · ngrok start</li>
+              <li>export &lt;id&gt; · backup</li>
+            </ul>
+            <button class="btn btn-dark" onclick="doBackup()">Create backup zip</button>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-sm text-indigo-900">
+            <b>Security:</b> Dashboard binds to <span class="mono">127.0.0.1</span> with a secret token. Do not expose port 8787 to the internet.
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Floating chat -->
+<button id="chatFab" class="chat-fab" onclick="openChat()" title="Control chat">
+  <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</button>
+<div id="chatPanel" class="chat-panel">
+  <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-white">
+    <div>
+      <div class="text-sm font-semibold text-gray-900">Echo control</div>
+      <div class="text-[11px] text-gray-500">Same commands as Telegram</div>
+    </div>
+    <button class="btn btn-soft" onclick="closeChat()">Close</button>
+  </div>
+  <div id="chatLog" class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-2 bg-gray-50"></div>
+  <div class="p-3 border-t border-gray-100 bg-white flex gap-2">
+    <input id="chatInput" class="flex-1 border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-indigo-400" placeholder="/status · /sessions · /help" onkeydown="if(event.key==='Enter')chatGo()"/>
+    <button class="btn btn-dark rounded-full px-4" onclick="chatGo()">Send</button>
+  </div>
+</div>
+
+<script>
+const q = new URLSearchParams(location.search);
+const token = q.get('token') || '';
+let selectedId = 0;
+let searchQ = '';
+
+const api = (path, opts) => {
+  opts = opts || {};
+  const u = new URL(path, location.origin);
+  if (token) u.searchParams.set('token', token);
+  const headers = Object.assign({'X-Echo-Token': token}, opts.headers || {});
+  return fetch(u.toString(), Object.assign({}, opts, {headers}));
+};
+function toast(msg){
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(()=>el.remove(), 5500);
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function showPage(name, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  else {
+    const b = document.querySelector('.nav-btn[data-page="'+name+'"]');
+    if(b) b.classList.add('active');
+  }
+}
+
+function openChat(){
+  document.getElementById('chatPanel').classList.add('open');
+  document.getElementById('chatFab').classList.add('hidden');
+  document.getElementById('chatInput').focus();
+}
+function closeChat(){
+  document.getElementById('chatPanel').classList.remove('open');
+  document.getElementById('chatFab').classList.remove('hidden');
+}
+function chatBubble(text, who){
+  const log = document.getElementById('chatLog');
+  const d = document.createElement('div');
+  d.className = 'chat-msg ' + (who==='user'?'chat-user':'chat-bot');
+  d.textContent = text;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+async function chatGo(){
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+  chatBubble(msg, 'user');
+  await chatSend(msg);
+}
+async function chatSend(msg){
+  try {
+    const r = await api('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message: msg})});
+    const j = await r.json();
+    chatBubble(j.reply || '(no reply)', 'bot');
+  } catch(e){
+    chatBubble('Chat error — is Echo running?', 'bot');
+  }
+}
+
+async function refreshStatus(){
+  const s = await (await api('/api/status')).json();
+  const cells = [
+    ['Domain', s.domain||'—'],['IP', s.external_ip||'—'],['HTTPS', s.https_port],
+    ['Phishlets', (s.phishlets_enabled||0)+'/'+(s.phishlets_total||0)],
+    ['Sessions', s.sessions],['Lures', s.lures],
+    ['Developer', s.developer?'ON':'off'],['Telegram', s.telegram?'ON':'off'],
+  ];
+  document.getElementById('statusCards').innerHTML = cells.map(kv =>
+    '<div class="stat-card"><div class="text-[11px] text-gray-400 font-medium uppercase tracking-wide">'+kv[0]+'</div><div class="text-sm font-semibold text-gray-900 mt-1 truncate">'+kv[1]+'</div></div>'
+  ).join('');
+}
+async function refreshChecklist(){
+  const rows = await (await api('/api/checklist')).json();
+  document.getElementById('checklist').innerHTML = rows.map(it =>
+    '<div class="flex gap-2 items-start p-2 rounded-lg '+(it.ok?'bg-emerald-50/80':'bg-amber-50/80')+'">'+
+    '<span class="font-bold text-sm">'+(it.ok?'✓':'○')+'</span><div><div class="text-sm font-medium text-gray-800">'+esc(it.label)+'</div>'+
+    (!it.ok && it.hint ? '<div class="text-xs text-gray-500 mt-0.5">'+esc(it.hint)+'</div>':'')+'</div></div>'
+  ).join('');
+}
+async function refreshSessions(){
+  let rows = await (await api('/api/sessions')).json();
+  if(searchQ){
+    const q = searchQ.toLowerCase();
+    rows = rows.filter(s => JSON.stringify(s).toLowerCase().includes(q));
+  }
+  const render = (elId, full) => {
+    const el = document.getElementById(elId);
+    if(!rows.length){ el.innerHTML = '<p class="text-sm text-gray-400 p-4">No captures yet</p>'; return; }
+    let h = '<table><thead><tr><th>ID</th><th>Phishlet</th><th>User</th><th>Pass</th><th>IP</th>'+(full?'<th></th>':'')+'</tr></thead><tbody>';
+    for(const s of rows.slice(0, full?999:8)){
+      h += '<tr class="hover:bg-gray-50 cursor-pointer" onclick="showSession('+s.id+');showPage(\'sessions\')">'+
+        '<td class="text-indigo-600 font-semibold">#'+s.id+'</td><td>'+esc(s.phishlet)+'</td>'+
+        '<td class="mono text-xs">'+esc(s.username)+'</td><td class="mono text-xs">'+esc(s.password)+'</td>'+
+        '<td class="text-gray-500 text-xs">'+esc(s.remote_addr)+'</td>'+
+        (full?'<td><button class="btn btn-red" onclick="event.stopPropagation();delSession('+s.id+')">Del</button></td>':'')+'</tr>';
+    }
+    el.innerHTML = h+'</tbody></table>';
+  };
+  render('sessions', true);
+  render('sessionsPreview', false);
+}
+async function showSession(id){
+  selectedId = id;
+  showPage('sessions');
+  const r = await api('/api/session?id='+id);
+  if(!r.ok){ document.getElementById('detail').textContent='Error'; return; }
+  document.getElementById('detail').textContent = JSON.stringify(await r.json(), null, 2);
+  try {
+    const m = await (await api('/api/meta?id='+id)).json();
+    document.getElementById('noteBox').value = m.notes||'';
+    document.getElementById('tagBox').value = (m.tags||[]).join(', ');
+  } catch(e){}
+}
+async function saveMeta(){
+  if(!selectedId) return alert('Select a session');
+  const notes = document.getElementById('noteBox').value;
+  const tags = document.getElementById('tagBox').value.split(',').map(s=>s.trim()).filter(Boolean);
+  await api('/api/meta?id='+selectedId, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({notes, tags})});
+  toast('Saved #'+selectedId);
+}
+async function exportSession(mode){
+  if(!selectedId) return alert('Select a session');
+  if(mode==='html'){ window.open('/api/export?id='+selectedId+'&format=html&token='+encodeURIComponent(token), '_blank'); return; }
+  const tg = mode==='tg' ? '&telegram=1' : '';
+  const j = await (await api('/api/export?id='+selectedId+tg)).json();
+  toast('Exported '+(j.json||''));
+}
+async function delSession(id){
+  if(!confirm('Delete #'+id+'?')) return;
+  await api('/api/session/delete?id='+id, {method:'POST'});
+  refreshSessions();
+}
+async function refreshPhishlets(){
+  let rows = await (await api('/api/phishlets')).json();
+  if(searchQ){ const q=searchQ.toLowerCase(); rows=rows.filter(p=>p.name.toLowerCase().includes(q)||(p.hostname||'').toLowerCase().includes(q)); }
+  let h = '<table><thead><tr><th>Name</th><th>Status</th><th>Hostname</th><th>Actions</th></tr></thead><tbody>';
+  for(const p of rows){
+    const pill = p.enabled ? '<span class="pill pill-on">Online</span>' : '<span class="pill pill-off">Off</span>';
+    const act = p.enabled
+      ? '<button class="btn btn-soft" onclick="plDisable(\''+esc(p.name)+'\')">Disable</button>'
+      : '<button class="btn btn-dark" onclick="plEnable(\''+esc(p.name)+'\')">Enable</button>';
+    h += '<tr><td class="font-medium">'+esc(p.name)+'</td><td>'+pill+'</td><td class="mono text-xs text-gray-500">'+esc(p.hostname||'—')+'</td>'+
+      '<td class="space-x-1">'+act+' <button class="btn btn-cyan" onclick="lureCreate(\''+esc(p.name)+'\')">+Lure</button> <button class="btn btn-soft" onclick="showHealth(\''+esc(p.name)+'\')">Health</button></td></tr>';
+  }
+  document.getElementById('phishlets').innerHTML = h+'</tbody></table>';
+}
+async function showHealth(name){
+  const rows = await (await api('/api/health?name='+encodeURIComponent(name))).json();
+  document.getElementById('health').textContent = JSON.stringify(rows, null, 2);
+  showPage('phishlets');
+}
+async function plEnable(name){
+  const r = await api('/api/phishlet/enable?name='+encodeURIComponent(name), {method:'POST'});
+  if(!r.ok) alert(await r.text());
+  refreshPhishlets(); refreshStatus(); refreshChecklist();
+}
+async function plDisable(name){
+  await api('/api/phishlet/disable?name='+encodeURIComponent(name), {method:'POST'});
+  refreshPhishlets(); refreshStatus();
+}
+async function lureCreate(name){
+  const j = await (await api('/api/lures/create?phishlet='+encodeURIComponent(name), {method:'POST'})).json();
+  if(j.url) showQR(j.url);
+  refreshLures(); refreshStatus();
+  showPage('lures');
+}
+async function refreshLures(){
+  let rows = await (await api('/api/lures')).json();
+  if(searchQ){ const q=searchQ.toLowerCase(); rows=rows.filter(l=>JSON.stringify(l).toLowerCase().includes(q)); }
+  if(!rows.length){ document.getElementById('lures').innerHTML='<p class="text-sm text-gray-400">No lures</p>'; return; }
+  let h = '<table><thead><tr><th>ID</th><th>Phishlet</th><th>URL</th><th></th></tr></thead><tbody>';
+  for(const l of rows){
+    const url = l.url||l.path||'';
+    h += '<tr><td class="text-indigo-600 font-semibold">#'+l.id+'</td><td>'+esc(l.phishlet)+'</td>'+
+      '<td class="mono text-[11px] text-gray-700 break-all">'+esc(url)+'</td>'+
+      '<td class="space-x-1 whitespace-nowrap"><button class="btn btn-dark" onclick="copyTxt('+JSON.stringify(url)+')">Copy</button>'+
+      '<button class="btn btn-soft" onclick="showQR('+JSON.stringify(url)+')">QR</button></td></tr>';
+  }
+  document.getElementById('lures').innerHTML = h+'</tbody></table>';
+  if(rows[0]&&rows[0].url) showQR(rows[0].url);
+}
+function showQR(url){
+  document.getElementById('qrurl').textContent = url||'';
+  const box = document.getElementById('qrcode');
+  box.innerHTML = '';
+  if(url && typeof QRCode!=='undefined') new QRCode(box, {text:url, width:140, height:140});
+}
+async function refreshMeta(){
+  let ntxt='—', ttxt='—';
+  try {
+    const n = await (await api('/api/ngrok')).json();
+    ntxt = 'Saved: '+(n.saved_url||'—')+'\nLive: '+(n.live_url||n.error||'—')+'\nLocal: '+(n.local_addr||'—');
+    if((n.detail||'').includes('8443')) ntxt += '\n⚠ Tunnel on :8443 — fix with ngrok start';
+    document.getElementById('ngrokBox').textContent = ntxt;
+  } catch(e){}
+  try {
+    const g = await (await api('/api/telegram')).json();
+    ttxt = 'enabled='+g.enabled+'\ncontrol='+g.control+'\nchat='+(g.chat_id||'—');
+    document.getElementById('tgBox').textContent = ttxt;
+  } catch(e){}
+  document.getElementById('metaMini').textContent = ntxt+'\n'+ttxt;
+}
+async function action(doName){
+  const r = await api('/api/action?do='+doName, {method:'POST'});
+  const txt = await r.text();
+  if(!r.ok){ alert(txt); return; }
+  toast(doName+' OK');
+  refreshAll();
+}
+async function doBackup(){
+  const j = await (await api('/api/backup', {method:'POST'})).json();
+  toast('Backup: '+(j.path||''));
+}
+function copyTxt(s){ if(!s)return; navigator.clipboard.writeText(s).then(()=>toast('Copied')).catch(()=>prompt('Copy',s)); }
+function onSearch(v){ searchQ=v||''; refreshSessions(); refreshPhishlets(); refreshLures(); }
+
+function bindSSE(){
+  const u = new URL('/api/events', location.origin);
+  if(token) u.searchParams.set('token', token);
+  const es = new EventSource(u.toString());
+  es.onmessage = (ev) => {
+    try {
+      const j = JSON.parse(ev.data);
+      if(j.type==='capture'){
+        toast('Capture #'+(j.session||'?')+' · '+(j.kind||'')+' · '+(j.username||''));
+        refreshSessions(); refreshStatus();
+      }
+    } catch(e){}
+  };
+}
+
+async function refreshAll(){
+  await Promise.all([refreshStatus(), refreshChecklist(), refreshSessions(), refreshPhishlets(), refreshLures(), refreshMeta()]);
+}
+// welcome chat
+chatBubble('Echo control online. Try /help or /status', 'bot');
+refreshAll();
+bindSSE();
+setInterval(refreshAll, 12000);
+</script>
+</body>
+</html>
